@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161a">
+  <meta name="description" content="Personal workout plan, timers and progress tracking">
+  <title>The Long Game</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <h1 id="title">Today</h1>
+      <span id="top-extra"></span>
+      <button class="icon-btn gear" data-act="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+      </button>
+    </header>
+    <main id="view"><div class="empty">Loading…</div></main>
+    <nav class="tabs" aria-label="Sections">
+      <button data-tab="today" class="active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+        <span>Today</span>
+      </button>
+      <button data-tab="plan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z M9 8h6 M9 12h6 M9 16h4"/></svg>
+        <span>Plan</span>
+      </button>
+      <button data-tab="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16 M5 15l4-5 4 3 6-8"/></svg>
+        <span>Progress</span>
+      </button>
+    </nav>
+  </div>
+
+  <section id="player" class="screen hidden" aria-live="polite"></section>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <input id="import-file" type="file" accept="application/json,.json" class="hidden">
+
+  <script src="app.js"></script>
+</body>
+</html>

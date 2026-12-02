@@ -1,0 +1,985 @@
+{
+  "program": {
+    "name": "The Long Game",
+    "goal": "Build a healthier, stronger, more physically capable body through sustainable fat loss, beginner strength training, improved cardiovascular fitness, and consistent personal habits. Emphasize shoulders, chest, upper back, arms, legs, and core while maintaining a manageable routine.",
+    "lengthWeeks": 8,
+    "startingStats": {
+      "height": "5 ft 7 in",
+      "weightLb": 185,
+      "initialMilestoneWeightLb": 175,
+      "weightGoalNote": "175 lb is a provisional first reassessment milestone, not a required endpoint."
+    },
+    "equipmentAvailable": [
+      "One pair of 10 lb dumbbells",
+      "One pair of 20 lb dumbbells",
+      "Exercise mat or comfortable floor surface",
+      "Stable household chair or bench for support when needed"
+    ],
+    "phases": [
+      {
+        "name": "Foundation",
+        "weeks": [
+          1,
+          2
+        ],
+        "focus": "Establish a consistent routine, learn exercise technique, assess current strength, and gradually introduce walking. Complete two strength workouts per week and three walks per week. Prioritize comfortable movement and recovery over intensity."
+      },
+      {
+        "name": "Building Consistency",
+        "weeks": [
+          3,
+          8
+        ],
+        "focus": "Continue two weekly strength workouts. Gradually increase walking duration toward 30 minutes per session and five walking days per week. Improve exercise control, repetitions, and strength while maintaining good form. Do not increase difficulty if recovery or technique suffers."
+      }
+    ],
+    "progressionRules": [
+      "Start at the lower end of each repetition range.",
+      "Use 10 lb or 20 lb dumbbells as specified. Never assume heavier weights are available.",
+      "When every set reaches the upper end of its repetition range with controlled form and approximately 2 to 3 good repetitions remaining, progress the exercise.",
+      "Progression order: increase repetitions, improve range of motion, slow the lowering phase to approximately 3 seconds, introduce a brief pause, or choose the listed harder variation.",
+      "Only change one progression variable at a time.",
+      "When a movement becomes too easy with 20 lb dumbbells, use a harder variation rather than performing excessive repetitions.",
+      "For lateral raises, prioritize controlled movement over increasing weight. Use 10 lb only if it allows proper technique.",
+      "Do not increase weight, repetitions, and sets simultaneously.",
+      "Rest approximately 60 to 90 seconds between strength sets. Take longer if breathing or technique has not recovered.",
+      "If an exercise causes sharp pain, stop it and use an easier variation or substitute.",
+      "If a workout is missed, resume the normal schedule. Never double workouts to compensate.",
+      "Walking progression should be gradual. Increase duration only when the current duration feels comfortable.",
+      "Record actual repetitions and weights performed rather than assuming the planned numbers were achieved."
+    ],
+    "deloadRule": "No automatic deload is required during this beginner program. If unusually fatigued, significantly sore, or struggling to recover, reduce the number of sets by approximately one third to one half for a week and use comfortable walking only. Resume normal training when recovered. Never push through sharp pain or illness.",
+    "safetyNotes": [
+      "Begin every strength session with a warmup.",
+      "Breathe continuously. Avoid holding your breath during repetitions.",
+      "Use controlled movements and stop a set when technique deteriorates.",
+      "Keep dumbbells away from walkways and pets.",
+      "Use a stable surface for supported exercises.",
+      "Stop exercising and seek appropriate medical attention for chest pain, faintness, unusual shortness of breath, or other concerning symptoms."
+    ]
+  },
+  "schedule": [
+    {
+      "day": "Mon",
+      "workoutId": "rest"
+    },
+    {
+      "day": "Tue",
+      "workoutId": "walk",
+      "timeOfDay": "20:10, after arriving home from work"
+    },
+    {
+      "day": "Wed",
+      "workoutId": "A",
+      "timeOfDay": "20:10, after arriving home from work"
+    },
+    {
+      "day": "Thu",
+      "workoutId": "walk",
+      "timeOfDay": "20:10, after arriving home from work"
+    },
+    {
+      "day": "Fri",
+      "workoutId": "rest"
+    },
+    {
+      "day": "Sat",
+      "workoutId": "B",
+      "timeOfDay": "Evening, flexible"
+    },
+    {
+      "day": "Sun",
+      "workoutId": "walk",
+      "timeOfDay": "Evening, flexible"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "A",
+      "name": "Workout A - Upper Body and Core",
+      "estMinutes": 25,
+      "phase": "All 8 weeks",
+      "warmup": [
+        {
+          "exerciseId": "march",
+          "duration": "2 minutes"
+        },
+        {
+          "exerciseId": "arm-circles",
+          "duration": "30 seconds each direction"
+        },
+        {
+          "exerciseId": "bodyweight-hinge",
+          "duration": "10 repetitions"
+        }
+      ],
+      "main": [
+        {
+          "exerciseId": "floor-press",
+          "sets": 3,
+          "reps": "8-12",
+          "restSeconds": 90,
+          "startingLoad": "20 lb dumbbells, one in each hand",
+          "notes": "Lie on your back with knees bent. Lower your elbows until your upper arms gently touch the floor, then press upward. Start with 8 repetitions per set."
+        },
+        {
+          "exerciseId": "single-arm-row",
+          "sets": 3,
+          "reps": "10-15 each arm",
+          "restSeconds": 60,
+          "startingLoad": "20 lb dumbbell, one arm at a time",
+          "notes": "Support yourself with your free hand on a stable chair or your thigh. Pull your elbow toward your hip without twisting your torso."
+        },
+        {
+          "exerciseId": "lateral-raise",
+          "sets": 2,
+          "reps": "10-15",
+          "restSeconds": 60,
+          "startingLoad": "10 lb dumbbells, only if controlled; otherwise no weight or a shortened range",
+          "notes": "Raise arms out to the sides with a slight elbow bend. Stop around shoulder height. If 10 lb is too heavy for proper control, use the no-weight variation."
+        },
+        {
+          "exerciseId": "bicep-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "restSeconds": 60,
+          "startingLoad": "10 lb dumbbells",
+          "notes": "Keep elbows near your sides and avoid swinging. Move slowly."
+        },
+        {
+          "exerciseId": "plank",
+          "sets": 2,
+          "reps": "15-30 seconds",
+          "restSeconds": 45,
+          "startingLoad": "Bodyweight",
+          "notes": "Start with 15 seconds. Stop before your lower back begins to sag."
+        }
+      ],
+      "cooldown": [
+        {
+          "exerciseId": "chest-stretch",
+          "duration": "20 seconds"
+        },
+        {
+          "exerciseId": "shoulder-stretch",
+          "duration": "20 seconds each arm"
+        },
+        {
+          "exerciseId": "slow-breathing",
+          "duration": "1 minute"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Workout B - Legs, Shoulders and Core",
+      "estMinutes": 25,
+      "phase": "All 8 weeks",
+      "warmup": [
+        {
+          "exerciseId": "march",
+          "duration": "2 minutes"
+        },
+        {
+          "exerciseId": "bodyweight-squat",
+          "duration": "10 repetitions"
+        },
+        {
+          "exerciseId": "arm-circles",
+          "duration": "30 seconds each direction"
+        }
+      ],
+      "main": [
+        {
+          "exerciseId": "goblet-squat",
+          "sets": 3,
+          "reps": "10-15",
+          "restSeconds": 90,
+          "startingLoad": "20 lb dumbbell held at chest",
+          "notes": "Keep feet planted and lower only as far as comfortable. Begin with 10 repetitions."
+        },
+        {
+          "exerciseId": "romanian-deadlift",
+          "sets": 3,
+          "reps": "10-12",
+          "restSeconds": 90,
+          "startingLoad": "20 lb dumbbells, one in each hand",
+          "notes": "Push hips backward while keeping your back neutral. Lower weights along the front of your legs. Stop when you feel a comfortable hamstring stretch."
+        },
+        {
+          "exerciseId": "shoulder-press",
+          "sets": 2,
+          "reps": "10-12",
+          "restSeconds": 75,
+          "startingLoad": "10 lb dumbbells, one in each hand",
+          "notes": "Perform standing or seated on a stable chair. Brace your abdomen and avoid arching your lower back."
+        },
+        {
+          "exerciseId": "reverse-lunge",
+          "sets": 2,
+          "reps": "8 each leg",
+          "restSeconds": 75,
+          "startingLoad": "Bodyweight",
+          "notes": "Step backward and lower under control. Hold a stable support if needed. Add 10 lb dumbbells only after mastering bodyweight repetitions."
+        },
+        {
+          "exerciseId": "dead-bug",
+          "sets": 2,
+          "reps": "10 each side",
+          "restSeconds": 45,
+          "startingLoad": "Bodyweight",
+          "notes": "Move slowly and maintain abdominal tension throughout."
+        }
+      ],
+      "cooldown": [
+        {
+          "exerciseId": "hamstring-stretch",
+          "duration": "20 seconds each leg"
+        },
+        {
+          "exerciseId": "quad-stretch",
+          "duration": "20 seconds each leg"
+        },
+        {
+          "exerciseId": "slow-breathing",
+          "duration": "1 minute"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Neighborhood Walk",
+      "estMinutes": 15,
+      "phase": "All 8 weeks",
+      "warmup": [
+        {
+          "exerciseId": "march",
+          "duration": "1 minute"
+        }
+      ],
+      "main": [
+        {
+          "exerciseId": "neighborhood-walk",
+          "sets": 1,
+          "reps": "15 minutes",
+          "restSeconds": 0,
+          "startingLoad": "Bodyweight",
+          "notes": "Walk around the neighborhood. Begin with 3 minutes easy, 9 minutes brisk but comfortable, and 3 minutes easy. Hills are acceptable if comfortable. Record actual duration and distance if available."
+        }
+      ],
+      "cooldown": [
+        {
+          "exerciseId": "slow-breathing",
+          "duration": "1 minute"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "march",
+      "name": "March in Place",
+      "equipment": "None",
+      "muscles": [
+        "Legs",
+        "Hip flexors",
+        "Cardiovascular system"
+      ],
+      "steps": [
+        "Stand upright with feet about hip-width apart.",
+        "Lift one knee comfortably.",
+        "Lower that foot and lift the opposite knee.",
+        "Continue alternating at a comfortable pace.",
+        "Allow your arms to swing naturally."
+      ],
+      "formCues": [
+        "Stand tall",
+        "Move comfortably",
+        "Keep breathing"
+      ],
+      "commonMistakes": [
+        "Lifting knees higher than comfortable",
+        "Moving too quickly"
+      ],
+      "easier": "March slowly with smaller steps.",
+      "harder": "Increase pace slightly.",
+      "substitute": "Gentle walking around the room.",
+      "videoSearch": "marching in place warm up demonstration"
+    },
+    {
+      "id": "arm-circles",
+      "name": "Arm Circles",
+      "equipment": "None",
+      "muscles": [
+        "Shoulders",
+        "Upper back"
+      ],
+      "steps": [
+        "Stand upright with arms extended comfortably to the sides.",
+        "Make small controlled circles forward.",
+        "Gradually make the circles slightly larger.",
+        "Reverse direction."
+      ],
+      "formCues": [
+        "Relax your neck",
+        "Keep movements controlled"
+      ],
+      "commonMistakes": [
+        "Shrugging shoulders",
+        "Using excessively large circles"
+      ],
+      "easier": "Make smaller circles.",
+      "harder": "Use slightly larger controlled circles.",
+      "substitute": "Gentle shoulder rolls.",
+      "videoSearch": "arm circles shoulder warm up demonstration"
+    },
+    {
+      "id": "bodyweight-hinge",
+      "name": "Bodyweight Hip Hinge",
+      "equipment": "None",
+      "muscles": [
+        "Hamstrings",
+        "Glutes",
+        "Lower back stabilizers"
+      ],
+      "steps": [
+        "Stand with feet hip-width apart.",
+        "Place hands on your hips.",
+        "Soften your knees.",
+        "Push your hips backward while keeping your back neutral.",
+        "Return to standing by squeezing your glutes."
+      ],
+      "formCues": [
+        "Hips move backward",
+        "Neutral spine",
+        "Soft knees"
+      ],
+      "commonMistakes": [
+        "Rounding the back",
+        "Bending knees excessively"
+      ],
+      "easier": "Use a smaller range of motion.",
+      "harder": "Practice with a slow three-second lowering movement.",
+      "substitute": "Standing glute squeezes.",
+      "videoSearch": "bodyweight hip hinge exercise demonstration"
+    },
+    {
+      "id": "floor-press",
+      "name": "Dumbbell Floor Press",
+      "equipment": "20 lb dumbbells",
+      "muscles": [
+        "Chest",
+        "Triceps",
+        "Front shoulders"
+      ],
+      "steps": [
+        "Sit on the floor with dumbbells resting beside your hips.",
+        "Carefully bring the dumbbells into position while lying back.",
+        "Bend your knees and plant your feet.",
+        "Hold dumbbells above your chest with wrists straight.",
+        "Lower elbows slowly until your upper arms gently touch the floor.",
+        "Press the weights upward without forcefully locking your elbows.",
+        "Repeat with control."
+      ],
+      "formCues": [
+        "Wrists straight",
+        "Elbows approximately 30 to 45 degrees from torso",
+        "Control the lowering phase"
+      ],
+      "commonMistakes": [
+        "Bouncing elbows off floor",
+        "Arching lower back excessively",
+        "Letting wrists bend backward"
+      ],
+      "easier": "Use one dumbbell held with both hands or perform wall push-ups.",
+      "harder": "Use a three-second lowering phase or a controlled pause at the bottom.",
+      "substitute": "Incline or wall push-ups.",
+      "videoSearch": "dumbbell floor press proper form beginner"
+    },
+    {
+      "id": "single-arm-row",
+      "name": "Single-Arm Dumbbell Row",
+      "equipment": "20 lb dumbbell and stable support",
+      "muscles": [
+        "Lats",
+        "Upper back",
+        "Rear shoulders",
+        "Biceps"
+      ],
+      "steps": [
+        "Place one hand on a stable chair or your thigh.",
+        "Step your feet into a comfortable staggered stance.",
+        "Hinge forward slightly while keeping your back neutral.",
+        "Hold the dumbbell in the free hand.",
+        "Pull your elbow toward your hip.",
+        "Lower the weight slowly.",
+        "Complete all repetitions and switch arms."
+      ],
+      "formCues": [
+        "Elbow toward hip",
+        "Neutral spine",
+        "Avoid twisting"
+      ],
+      "commonMistakes": [
+        "Rotating torso",
+        "Shrugging shoulder",
+        "Using momentum"
+      ],
+      "easier": "Use a lighter weight if available or reduce repetitions.",
+      "harder": "Use a three-second lowering phase and pause briefly at the top.",
+      "substitute": "Prone floor Y-T raises without weights.",
+      "videoSearch": "single arm dumbbell row beginner proper form"
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Dumbbell Lateral Raise",
+      "equipment": "10 lb dumbbells or no weight",
+      "muscles": [
+        "Side deltoids",
+        "Shoulders"
+      ],
+      "steps": [
+        "Stand with feet hip-width apart.",
+        "Hold dumbbells at your sides.",
+        "Keep a slight bend in your elbows.",
+        "Raise your arms outward slowly.",
+        "Stop around shoulder height or earlier if necessary.",
+        "Lower slowly without swinging."
+      ],
+      "formCues": [
+        "Lead with elbows",
+        "Keep shoulders relaxed",
+        "Avoid swinging"
+      ],
+      "commonMistakes": [
+        "Using momentum",
+        "Shrugging shoulders",
+        "Raising above comfortable height",
+        "Using excessive weight"
+      ],
+      "easier": "Perform the movement without dumbbells or use a partial range.",
+      "harder": "Use a slow three-second lowering phase.",
+      "substitute": "Unweighted lateral raises.",
+      "videoSearch": "dumbbell lateral raise proper form beginner"
+    },
+    {
+      "id": "bicep-curl",
+      "name": "Dumbbell Bicep Curl",
+      "equipment": "10 lb or 20 lb dumbbells",
+      "muscles": [
+        "Biceps",
+        "Forearms"
+      ],
+      "steps": [
+        "Stand upright with dumbbells at your sides.",
+        "Keep elbows close to your torso.",
+        "Bend your elbows and curl the weights upward.",
+        "Pause briefly near the top.",
+        "Lower the weights slowly.",
+        "Keep your torso still."
+      ],
+      "formCues": [
+        "Elbows stay close",
+        "No swinging",
+        "Slow lowering"
+      ],
+      "commonMistakes": [
+        "Leaning backward",
+        "Swinging weights",
+        "Moving elbows forward excessively"
+      ],
+      "easier": "Use 10 lb dumbbells and fewer repetitions.",
+      "harder": "Use a slow lowering phase or alternating curls.",
+      "substitute": "Isometric bicep curl using your opposite hand for resistance.",
+      "videoSearch": "standing dumbbell bicep curl beginner form"
+    },
+    {
+      "id": "plank",
+      "name": "Forearm Plank",
+      "equipment": "None",
+      "muscles": [
+        "Abdominals",
+        "Obliques",
+        "Shoulders",
+        "Core"
+      ],
+      "steps": [
+        "Place forearms on the floor.",
+        "Extend legs behind you.",
+        "Support your body on forearms and toes.",
+        "Keep your body in a straight line.",
+        "Brace your abdomen and breathe normally.",
+        "End the set before your lower back sags."
+      ],
+      "formCues": [
+        "Brace abdomen",
+        "Straight body",
+        "Keep breathing"
+      ],
+      "commonMistakes": [
+        "Hips sagging",
+        "Hips raised too high",
+        "Holding breath"
+      ],
+      "easier": "Perform a plank from your knees or against a wall.",
+      "harder": "Gradually increase hold duration.",
+      "substitute": "Dead bug.",
+      "videoSearch": "forearm plank proper form beginner"
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight Squat",
+      "equipment": "None",
+      "muscles": [
+        "Quadriceps",
+        "Glutes",
+        "Hamstrings"
+      ],
+      "steps": [
+        "Stand with feet approximately shoulder-width apart.",
+        "Keep your chest comfortably upright.",
+        "Bend your knees and hips together.",
+        "Lower to a comfortable depth.",
+        "Keep feet planted.",
+        "Stand up smoothly."
+      ],
+      "formCues": [
+        "Feet planted",
+        "Knees follow toes",
+        "Comfortable depth"
+      ],
+      "commonMistakes": [
+        "Heels lifting",
+        "Knees collapsing inward",
+        "Rounding back"
+      ],
+      "easier": "Use a chair for support and squat to a comfortable depth.",
+      "harder": "Use a slow lowering phase.",
+      "substitute": "Supported sit-to-stand.",
+      "videoSearch": "bodyweight squat beginner proper form"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "equipment": "20 lb dumbbell",
+      "muscles": [
+        "Quadriceps",
+        "Glutes",
+        "Core"
+      ],
+      "steps": [
+        "Hold one dumbbell vertically against your chest.",
+        "Stand with feet approximately shoulder-width apart.",
+        "Brace your abdomen.",
+        "Bend your hips and knees to squat.",
+        "Keep your heels planted.",
+        "Lower only as far as comfortable.",
+        "Push through your feet to stand."
+      ],
+      "formCues": [
+        "Hold weight close",
+        "Chest comfortably upright",
+        "Knees follow toes"
+      ],
+      "commonMistakes": [
+        "Allowing knees to collapse inward",
+        "Heels lifting",
+        "Rushing repetitions"
+      ],
+      "easier": "Perform bodyweight squats or supported sit-to-stands.",
+      "harder": "Use a three-second lowering phase and a brief pause.",
+      "substitute": "Bodyweight squat.",
+      "videoSearch": "goblet squat dumbbell beginner proper form"
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Dumbbell Romanian Deadlift",
+      "equipment": "20 lb dumbbells",
+      "muscles": [
+        "Hamstrings",
+        "Glutes",
+        "Back stabilizers"
+      ],
+      "steps": [
+        "Stand with feet hip-width apart and dumbbells in front of your thighs.",
+        "Keep a slight bend in your knees.",
+        "Push your hips backward.",
+        "Lower dumbbells along the front of your legs.",
+        "Keep your back neutral.",
+        "Stop when you feel a comfortable hamstring stretch.",
+        "Drive hips forward to return upright."
+      ],
+      "formCues": [
+        "Hips move backward",
+        "Weights stay close",
+        "Neutral spine"
+      ],
+      "commonMistakes": [
+        "Rounding lower back",
+        "Turning movement into a squat",
+        "Lowering weights too far"
+      ],
+      "easier": "Practice bodyweight hip hinges.",
+      "harder": "Use a slow lowering phase or a staggered stance.",
+      "substitute": "Glute bridge.",
+      "videoSearch": "dumbbell Romanian deadlift beginner form"
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Dumbbell Shoulder Press",
+      "equipment": "10 lb dumbbells",
+      "muscles": [
+        "Shoulders",
+        "Triceps",
+        "Upper chest"
+      ],
+      "steps": [
+        "Stand or sit with a stable upright posture.",
+        "Hold dumbbells around shoulder height.",
+        "Brace your abdomen.",
+        "Press weights upward in a controlled movement.",
+        "Avoid forcefully locking elbows.",
+        "Lower weights slowly to shoulder height."
+      ],
+      "formCues": [
+        "Brace abdomen",
+        "Avoid back arch",
+        "Controlled movement"
+      ],
+      "commonMistakes": [
+        "Arching lower back",
+        "Shrugging shoulders",
+        "Using momentum"
+      ],
+      "easier": "Press one arm at a time or use no weight.",
+      "harder": "Use a slower lowering phase.",
+      "substitute": "Unweighted shoulder press.",
+      "videoSearch": "seated dumbbell shoulder press beginner proper form"
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse Lunge",
+      "equipment": "Bodyweight initially; optional 10 lb dumbbells",
+      "muscles": [
+        "Quadriceps",
+        "Glutes",
+        "Hamstrings",
+        "Core"
+      ],
+      "steps": [
+        "Stand upright with feet hip-width apart.",
+        "Step one foot backward.",
+        "Bend both knees comfortably.",
+        "Lower your body under control.",
+        "Push through your front foot to return upright.",
+        "Repeat on the other side."
+      ],
+      "formCues": [
+        "Controlled backward step",
+        "Front foot planted",
+        "Maintain balance"
+      ],
+      "commonMistakes": [
+        "Stepping too far",
+        "Losing balance",
+        "Allowing front knee to collapse inward"
+      ],
+      "easier": "Use a stable chair for balance or perform supported split squats with a smaller range.",
+      "harder": "Hold 10 lb dumbbells once bodyweight form is comfortable.",
+      "substitute": "Supported sit-to-stand or bodyweight squat.",
+      "videoSearch": "reverse lunge beginner exercise demonstration"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead Bug",
+      "equipment": "None",
+      "muscles": [
+        "Abdominals",
+        "Deep core",
+        "Hip stabilizers"
+      ],
+      "steps": [
+        "Lie on your back with knees bent and raised.",
+        "Raise arms toward the ceiling.",
+        "Brace your abdomen.",
+        "Slowly extend one leg and the opposite arm.",
+        "Return to the starting position.",
+        "Repeat on the opposite side.",
+        "Keep your lower back comfortably stable."
+      ],
+      "formCues": [
+        "Move slowly",
+        "Keep abdomen braced",
+        "Avoid excessive lower-back arch"
+      ],
+      "commonMistakes": [
+        "Moving too quickly",
+        "Extending too far",
+        "Allowing lower back to arch"
+      ],
+      "easier": "Move one leg at a time while keeping arms stationary.",
+      "harder": "Increase the range of motion while maintaining control.",
+      "substitute": "Short-duration forearm plank.",
+      "videoSearch": "dead bug abdominal exercise beginner demonstration"
+    },
+    {
+      "id": "neighborhood-walk",
+      "name": "Neighborhood Walk",
+      "equipment": "Comfortable walking shoes",
+      "muscles": [
+        "Legs",
+        "Glutes",
+        "Cardiovascular system"
+      ],
+      "steps": [
+        "Put on comfortable walking shoes.",
+        "Begin walking at an easy pace for approximately 3 minutes.",
+        "Increase to a brisk but comfortable pace for approximately 9 minutes.",
+        "Walk the final 3 minutes at an easy pace.",
+        "Use hills if comfortable.",
+        "Record total duration and optional distance.",
+        "Return home and hydrate."
+      ],
+      "formCues": [
+        "Comfortable stride",
+        "Relax shoulders",
+        "Breathe naturally"
+      ],
+      "commonMistakes": [
+        "Starting too fast",
+        "Ignoring discomfort",
+        "Trying to increase distance too quickly"
+      ],
+      "easier": "Walk for 5 to 10 minutes at an easy pace.",
+      "harder": "Increase duration gradually toward 30 minutes.",
+      "substitute": "Indoor walking or marching in place.",
+      "videoSearch": "beginner brisk walking technique"
+    },
+    {
+      "id": "chest-stretch",
+      "name": "Chest Stretch",
+      "equipment": "None",
+      "muscles": [
+        "Chest",
+        "Front shoulders"
+      ],
+      "steps": [
+        "Stand upright.",
+        "Place hands behind your back or gently against a doorway.",
+        "Open your chest gently.",
+        "Hold without forcing the stretch."
+      ],
+      "formCues": [
+        "Gentle tension",
+        "Relax shoulders"
+      ],
+      "commonMistakes": [
+        "Forcing the stretch",
+        "Arching lower back"
+      ],
+      "easier": "Use a smaller range.",
+      "harder": "Hold slightly longer.",
+      "substitute": "Gentle shoulder rolls.",
+      "videoSearch": "standing chest stretch demonstration"
+    },
+    {
+      "id": "shoulder-stretch",
+      "name": "Cross-Body Shoulder Stretch",
+      "equipment": "None",
+      "muscles": [
+        "Rear shoulders",
+        "Upper back"
+      ],
+      "steps": [
+        "Bring one arm across your chest.",
+        "Use the opposite hand to support it gently.",
+        "Keep shoulders relaxed.",
+        "Hold and switch sides."
+      ],
+      "formCues": [
+        "Gentle pressure",
+        "Relax neck"
+      ],
+      "commonMistakes": [
+        "Pulling aggressively",
+        "Raising shoulder toward ear"
+      ],
+      "easier": "Reduce pressure.",
+      "harder": "Hold a little longer.",
+      "substitute": "Gentle shoulder rolls.",
+      "videoSearch": "cross body shoulder stretch demonstration"
+    },
+    {
+      "id": "hamstring-stretch",
+      "name": "Hamstring Stretch",
+      "equipment": "None",
+      "muscles": [
+        "Hamstrings"
+      ],
+      "steps": [
+        "Sit on the floor with one leg extended.",
+        "Bend the opposite leg comfortably.",
+        "Hinge forward gently from your hips.",
+        "Stop at mild tension.",
+        "Switch legs."
+      ],
+      "formCues": [
+        "Neutral back",
+        "Gentle stretch"
+      ],
+      "commonMistakes": [
+        "Bouncing",
+        "Forcing the stretch"
+      ],
+      "easier": "Bend the extended knee slightly.",
+      "harder": "Hold slightly longer.",
+      "substitute": "Standing hamstring stretch with heel supported on a low stable surface.",
+      "videoSearch": "seated hamstring stretch beginner"
+    },
+    {
+      "id": "quad-stretch",
+      "name": "Standing Quadriceps Stretch",
+      "equipment": "Optional stable support",
+      "muscles": [
+        "Quadriceps"
+      ],
+      "steps": [
+        "Stand upright and hold a stable support if needed.",
+        "Bend one knee and bring your heel gently toward your body.",
+        "Hold your ankle if comfortable.",
+        "Keep knees reasonably close together.",
+        "Switch legs."
+      ],
+      "formCues": [
+        "Stand tall",
+        "Maintain balance",
+        "Gentle tension"
+      ],
+      "commonMistakes": [
+        "Arching lower back",
+        "Pulling foot aggressively"
+      ],
+      "easier": "Use a smaller range or skip if balance is difficult.",
+      "harder": "Hold slightly longer.",
+      "substitute": "Gentle standing leg bends.",
+      "videoSearch": "standing quadriceps stretch beginner"
+    },
+    {
+      "id": "slow-breathing",
+      "name": "Slow Breathing",
+      "equipment": "None",
+      "muscles": [
+        "Respiratory system"
+      ],
+      "steps": [
+        "Stand or sit comfortably.",
+        "Relax shoulders.",
+        "Breathe in gently through your nose.",
+        "Breathe out slowly.",
+        "Continue without forcing or holding your breath."
+      ],
+      "formCues": [
+        "Relax",
+        "Breathe naturally",
+        "Do not force deep breaths"
+      ],
+      "commonMistakes": [
+        "Holding breath",
+        "Breathing too forcefully"
+      ],
+      "easier": "Breathe normally and relax.",
+      "harder": "Continue for another minute.",
+      "substitute": "Quiet seated recovery.",
+      "videoSearch": "relaxed slow breathing exercise"
+    }
+  ],
+  "tracking": {
+    "perSet": [
+      "weight",
+      "reps",
+      "duration",
+      "completed",
+      "notes"
+    ],
+    "perWorkout": [
+      "date",
+      "workoutId",
+      "startTime",
+      "endTime",
+      "completed",
+      "overallDifficulty",
+      "notes"
+    ],
+    "weekly": [
+      "bodyWeight",
+      "waistMeasurement",
+      "strengthWorkoutsCompleted",
+      "walksCompleted",
+      "totalWalkingMinutes",
+      "averageDailySteps",
+      "averageSleepHours",
+      "energyLevel",
+      "weeklyNotes"
+    ],
+    "measurements": [
+      "bodyWeight",
+      "waist",
+      "chest",
+      "shoulders",
+      "upperArm"
+    ],
+    "units": {
+      "weight": "lb",
+      "distance": "miles",
+      "bodyMeasurements": "inches",
+      "time": "minutes"
+    },
+    "loggingRules": [
+      "Save each completed set immediately.",
+      "Allow a set to be marked complete without entering optional notes.",
+      "Allow workouts to be paused and resumed.",
+      "Allow missed or skipped workouts to be recorded without counting them as completed.",
+      "Never automatically invent missing measurements or exercise results.",
+      "Display weight trends using weekly averages rather than individual daily fluctuations.",
+      "Allow body measurements to be entered every two weeks.",
+      "Allow exercise notes such as pain, difficulty, or equipment limitations.",
+      "Track personal bests separately from ordinary workout completion."
+    ]
+  },
+  "nonWorkout": {
+    "dailyHabits": [
+      "Drink water regularly throughout the day.",
+      "Include a substantial protein source with each main meal.",
+      "Eat vegetables and fruit regularly.",
+      "Prefer water over sugary drinks most of the time.",
+      "Pay attention to portion sizes without crash dieting.",
+      "Aim for 7 to 9 hours of sleep.",
+      "Complete the scheduled walk or strength session when appropriate.",
+      "Take recovery seriously and do not force exercise through sharp pain."
+    ],
+    "restDayGuidance": "Rest days are intentional. No strength workout is required. Normal daily activity is encouraged, but additional exercise is optional. Prioritize sleep, hydration, and adequate nutrition. Light stretching is optional. Never double the next workout to compensate for a missed session.",
+    "nutritionNotes": {
+      "approach": "Gradual, sustainable fat loss while maintaining or developing muscle.",
+      "proteinTargetGramsPerDay": {
+        "minimum": 100,
+        "maximum": 130
+      },
+      "weightLossPace": "Approximately 0.5 lb per week as an initial target, adjusted based on energy, hunger, recovery, and progress.",
+      "initialWeightLb": 185,
+      "firstReassessmentMilestoneLb": 175,
+      "guidelines": [
+        "Include protein with each main meal.",
+        "Choose lean meats, eggs, Greek yogurt, beans, and other protein sources.",
+        "Eat fruit and vegetables daily.",
+        "Include carbohydrates such as rice, potatoes, oats, and whole grains.",
+        "Do not eliminate entire food groups.",
+        "Drink water regularly.",
+        "Limit sugary beverages and frequent high-calorie snacks.",
+        "Avoid crash diets and skipping meals to compensate for overeating.",
+        "Adjust food intake based on long-term weight trends rather than daily fluctuations."
+      ],
+      "medicalNote": "Protein targets and weight-loss guidance are general starting suggestions, not individualized medical prescriptions. Seek professional guidance if medical conditions or dietary restrictions affect nutrition."
+    },
+    "programPhilosophy": "Consistency beats intensity. The objective is to build a sustainable routine that improves health, strength, appearance, and confidence over time. Missing one workout does not constitute failure. Resume the schedule at the next opportunity."
+  }
+}
