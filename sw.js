@@ -1,6 +1,6 @@
 // The Long Game service worker — makes the app open instantly and work offline.
 // Bump CACHE when shipping changes so the phone picks up the new version.
-const CACHE = 'longgame-v1';
+const CACHE = 'longgame-v2';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './plan.json', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',

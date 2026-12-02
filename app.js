@@ -7,7 +7,7 @@
    Everything logged is saved on this phone only (localStorage).
    ============================================================ */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const STORE_KEY = 'longgame.v1';
 const DEFAULT_SETTINGS = { keepAwake: true, sound: true, vibrate: true, walkTarget: 15, dumbbells: [10, 20] };
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -46,14 +46,18 @@ let plan = null;
 let tab = 'today';
 
 function blank() {
-  return { startDate: null, settings: { ...DEFAULT_SETTINGS, dumbbells: [...DEFAULT_SETTINGS.dumbbells] }, sessions: [], entries: [], active: null };
+  return { startDate: null, settings: { ...DEFAULT_SETTINGS, dumbbells: [...DEFAULT_SETTINGS.dumbbells] }, sessions: [], entries: [], assignments: [], active: null };
 }
 
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    raw = localStorage.getItem(STORE_KEY);
     if (raw) return sanitize(JSON.parse(raw));
-  } catch (e) { /* fall through */ }
+  } catch (e) {
+    // Never silently throw the log away: park an unreadable copy where it can be recovered.
+    try { if (raw) localStorage.setItem(STORE_KEY + '.unreadable', raw); } catch (e2) { /* ignore */ }
+  }
   return blank();
 }
 
@@ -80,6 +84,7 @@ function sanitize(d) {
     out.sessions.push({
       id: typeof x.id === 'string' ? x.id : uid(),
       date: x.date, workoutId: x.workoutId,
+      name: typeof x.name === 'string' ? x.name.slice(0, 80) : '',
       status: x.status === 'skipped' ? 'skipped' : 'done',
       short: !!x.short,
       start: Number(x.start) || null, end: Number(x.end) || null,
@@ -98,6 +103,10 @@ function sanitize(d) {
     for (const k of ENTRY_FIELDS.map((f) => f[0])) o[k] = num(e[k]);
     out.entries.push(o);
   }
+  for (const r of Array.isArray(d.assignments) ? d.assignments : []) {
+    const c = cleanAssignment(r, true);
+    if (c.a) out.assignments.push(c.a);
+  }
   if (d.active && typeof d.active === 'object' && typeof d.active.workoutId === 'string' && isYmd(d.active.date)) {
     out.active = {
       id: d.active.id || uid(), workoutId: d.active.workoutId, date: d.active.date, short: !!d.active.short,
@@ -112,12 +121,26 @@ function sanitize(d) {
 
 /* ---------------- Plan helpers ---------------- */
 
-const ex = (id) => plan.exercises.find((e) => e.id === id) || { id, name: id, steps: [], formCues: [], commonMistakes: [] };
-const workout = (id) => plan.workouts.find((w) => w.id === id);
-const isWalk = (id) => id === 'walk';
+const WALK_EX = 'neighborhood-walk';
+const isAsg = (id) => String(id).startsWith('asg:');
+function ex(id) {
+  let e = plan.exercises.find((x) => x.id === id);
+  for (let i = state.assignments.length - 1; i >= 0 && !e; i--) e = state.assignments[i].exercises.find((x) => x.id === id);
+  return e || { id, name: String(id).replace(/^c-/, '').replace(/-/g, ' '), steps: [], formCues: [], commonMistakes: [] };
+}
+function workout(id) {
+  if (!isAsg(id)) return plan.workouts.find((w) => w.id === id);
+  const a = state.assignments.find((x) => 'asg:' + x.id === id);
+  return a ? { id, name: a.name, estMinutes: a.estMinutes, note: a.note, date: a.date, warmup: a.warmup, main: a.main, cooldown: a.cooldown } : undefined;
+}
+const isWalkItem = (it) => it.exerciseId === WALK_EX;
+const isWalk = (id) => { const w = workout(id); return !!w && w.main.some(isWalkItem); };
+const sName = (s) => s.name || wName(s.workoutId);
+// The newest workout added for a given date takes the place of the scheduled one.
+const assignmentFor = (date) => [...state.assignments].reverse().find((a) => a.date === date);
 const schedFor = (date) => plan.schedule.find((s) => s.day === DAYS[dayIdx(date)]) || { workoutId: 'rest' };
 const shortName = (id) => (id === 'rest' ? 'Rest' : isWalk(id) ? 'Walk' : id);
-const wName = (id) => (workout(id) ? workout(id).name : id === 'rest' ? 'Rest day' : id);
+const wName = (id) => (workout(id) ? workout(id).name : id === 'rest' ? 'Rest day' : isAsg(id) ? 'Added workout' : id);
 
 function programWeek(date = today()) {
   if (!state.startDate) return 1;
@@ -155,10 +178,16 @@ function buildSteps(workoutId, short) {
   const warm = short ? w.warmup.slice(0, 1) : w.warmup;
   warm.forEach((it) => steps.push({ kind: 'timed', part: 'Warm-up', exId: it.exerciseId, text: it.duration, dur: parseDur(it.duration) }));
   w.main.forEach((it, i) => {
-    if (isWalk(workoutId)) { steps.push({ kind: 'walk', part: 'Walk', exId: it.exerciseId, item: it }); return; }
+    if (isWalkItem(it)) {
+      const r = parseReps(it.reps);
+      steps.push({ kind: 'walk', part: 'Walk', exId: it.exerciseId, item: it, minutes: isAsg(workoutId) && r.unit === 'min' && r.lo ? r.lo : null });
+      return;
+    }
     const sets = short ? 1 : it.sets;
     for (let n = 1; n <= sets; n++) {
-      steps.push({ kind: 'set', part: `Exercise ${i + 1} of ${w.main.length}`, exId: it.exerciseId, item: it, set: n, of: sets, r: parseReps(it.reps) });
+      const r = parseReps(it.reps);
+      if (r.unit === 'min') { r.lo *= 60; r.hi *= 60; r.unit = 'sec'; } // timed sets are logged in seconds
+      steps.push({ kind: 'set', part: `Exercise ${i + 1} of ${w.main.length}`, exId: it.exerciseId, item: it, set: n, of: sets, r });
     }
   });
   if (!short) w.cooldown.forEach((it) => steps.push({ kind: 'timed', part: 'Cool-down', exId: it.exerciseId, text: it.duration, dur: parseDur(it.duration) }));
@@ -173,7 +202,7 @@ const sessionsOn = (date) => state.sessions.filter((s) => s.date === date);
 function weekStats(monday) {
   const end = addDays(monday, 6);
   const list = doneSessions().filter((s) => s.date >= monday && s.date <= end);
-  const walks = list.filter((s) => isWalk(s.workoutId));
+  const walks = list.filter((s) => s.walk);
   return {
     strength: list.length - walks.length, walks: walks.length,
     minutes: Math.round(walks.reduce((t, s) => t + ((s.walk && s.walk.minutes) || 0), 0)),
@@ -285,7 +314,7 @@ function syncHistory() {
   syncQueued = false;
   if (ignorePop > 0) return; // a back-navigation is still landing; popstate will re-run this
   const want = (playerOpen ? 1 : 0) + (modalOpen ? 1 : 0);
-  while (depth < want) { history.pushState({ layer: depth }, ''); depth++; }
+  while (depth < want) { depth++; history.pushState({ lg: depth }, ''); }
   if (depth > want) { const n = depth - want; depth = want; ignorePop++; history.go(-n); }
 }
 
@@ -314,11 +343,15 @@ function closePlayer() {
   setAwake(false); render(); queueSync();
 }
 
+// Each entry we push records how many layers deep it is, so after any back-navigation the
+// entry we landed on tells us the truth, however taps and navigations were interleaved.
+const landedDepth = () => (history.state && history.state.lg) || 0;
 window.addEventListener('popstate', () => {
+  depth = landedDepth();
   if (ignorePop > 0) { ignorePop--; queueSync(); return; }
-  if (depth > 0) depth--;
   if (modalOpen) closeModal();
   else if (playerOpen) { readWalkInputs(); save(); closePlayer(); }
+  queueSync();
 });
 
 let toastTimer = null;
@@ -352,7 +385,8 @@ function viewToday() {
   const week = programWeek(t);
   const ph = phaseFor(week);
   const sch = schedFor(t);
-  const w = workout(sch.workoutId);
+  const asg = assignmentFor(t);
+  const w = asg ? workout('asg:' + asg.id) : workout(sch.workoutId);
   const todays = sessionsOn(t);
   const done = todays.filter((s) => s.status === 'done');
   const skipped = todays.some((s) => s.status === 'skipped');
@@ -374,7 +408,7 @@ function viewToday() {
       <button class="btn danger block" data-act="discard">Discard this session</button></div></div>`;
   } else if (done.length) {
     const s = done[done.length - 1];
-    h += `<div class="card hero done"><span class="done-pill">✓ Done today</span><h2>${esc(wName(s.workoutId))}</h2>
+    h += `<div class="card hero done"><span class="done-pill">✓ Done today</span><h2>${esc(sName(s))}</h2>
       <div class="meta">${esc(sessionLine(s))}</div>
       <button class="btn block" data-act="pick">Do another session</button></div>`;
   } else if (!w) {
@@ -382,10 +416,11 @@ function viewToday() {
       <p>${esc(plan.nonWorkout.restDayGuidance)}</p>
       <button class="btn block" data-act="pick">Do an optional session</button></div>`;
   } else {
-    const mins = isWalk(w.id) ? state.settings.walkTarget : w.estMinutes;
-    h += `<div class="card hero">${skipped ? '<span class="skip-pill">Skipped</span>' : '<div class="kicker">Today</div>'}
+    const mins = workoutMinutes(w);
+    const meta = [mins ? `About ${mins} min` : '', !asg && sch.timeOfDay ? sch.timeOfDay : ''].filter(Boolean).join(' · ');
+    h += `<div class="card hero">${skipped ? '<span class="skip-pill">Skipped</span>' : `<div class="kicker">${asg ? 'Added for today' : 'Today'}</div>`}
       <h2>${esc(w.name)}</h2>
-      <div class="meta">About ${mins} min${sch.timeOfDay ? ` · ${esc(sch.timeOfDay)}` : ''}</div>
+      <div class="meta">${esc(meta)}</div>${asg && asg.note ? `<p>${esc(asg.note)}</p>` : ''}
       <div class="stack">
         <button class="btn primary big block" data-act="start" data-id="${esc(w.id)}">Start today's workout</button>
         <div class="btn-row">
@@ -394,6 +429,8 @@ function viewToday() {
         </div>
       </div></div>`;
   }
+
+  if (!a) h += '<button class="btn block" data-act="assign" style="margin-bottom:12px">Add a workout</button>';
 
   // This week
   const mon = mondayOf(t);
@@ -456,10 +493,16 @@ function viewPlan() {
     h += `<div class="row"><div class="tag">${esc(s.day)}</div><div class="main"><div class="name">${esc(wName(s.workoutId))}</div>
       ${s.timeOfDay ? `<div class="sub">${esc(s.timeOfDay)}</div>` : ''}</div></div>`;
   }
+  h += '</div>';
+  const asgs = [...state.assignments].sort((x, y) => y.date.localeCompare(x.date) || y.addedAt - x.addedAt).slice(0, 12);
+  h += '<div class="section-label">Added workouts</div><div class="list">';
+  h += asgs.map((x) => `<button class="row" data-act="preview" data-id="asg:${esc(x.id)}"><div class="main"><div class="name">${esc(x.name)}</div>
+      <div class="sub">${esc(niceDate(x.date))} · ${x.main.length} exercise${x.main.length > 1 ? 's' : ''}</div></div><span class="chev">›</span></button>`).join('');
+  h += '<button class="btn block" data-act="assign">Add a workout</button>';
   h += '</div><div class="section-label">Workouts</div><div class="list">';
   for (const w of plan.workouts) {
     h += `<button class="row" data-act="preview" data-id="${esc(w.id)}"><div class="main"><div class="name">${esc(w.name)}</div>
-      <div class="sub">${w.main.length} exercise${w.main.length > 1 ? 's' : ''} · about ${isWalk(w.id) ? state.settings.walkTarget : w.estMinutes} min</div></div><span class="chev">›</span></button>`;
+      <div class="sub">${w.main.length} exercise${w.main.length > 1 ? 's' : ''} · about ${workoutMinutes(w)} min</div></div><span class="chev">›</span></button>`;
   }
   h += '</div><div class="section-label">The program</div>';
   h += `<details class="card"><summary>Goal and phases</summary><div class="inner"><p>${esc(p.goal)}</p>
@@ -561,7 +604,7 @@ function viewProgress() {
   if (!hist.length) h += '<div class="card"><p>Finished and skipped sessions will be listed here.</p></div>';
   else {
     h += '<div class="list">' + hist.slice(0, 60).map((s) => `<button class="row" data-act="session" data-id="${esc(s.id)}"><div class="main">
-      <div class="name">${esc(wName(s.workoutId))}</div><div class="sub">${esc(niceDate(s.date))} · ${esc(sessionLine(s))}</div></div><span class="chev">›</span></button>`).join('') + '</div>';
+      <div class="name">${esc(sName(s))}</div><div class="sub">${esc(niceDate(s.date))} · ${esc(sessionLine(s))}</div></div><span class="chev">›</span></button>`).join('') + '</div>';
   }
 
   const ents = [...state.entries].sort((a, b2) => b2.date.localeCompare(a.date));
@@ -591,16 +634,23 @@ function howtoHtml(e) {
       <button class="btn primary block" data-act="close-modal">Got it</button></div>`;
 }
 
+function workoutMinutes(w) {
+  const walk = w.main.find(isWalkItem);
+  if (!walk) return w.estMinutes || null;
+  const r = parseReps(walk.reps);
+  return isAsg(w.id) && r.unit === 'min' && r.lo ? r.lo : state.settings.walkTarget;
+}
+
 function openPreview(id) {
   const w = workout(id);
   if (!w) return;
-  const line = (it) => `<li>${esc(ex(it.exerciseId).name)} — ${it.sets ? `${isWalk(id) ? state.settings.walkTarget + ' minutes' : `${it.sets} × ${esc(it.reps)}`}` : esc(it.duration)}</li>`;
-  openModal(`<h2>${esc(w.name)}</h2>
-    <h4>Warm-up</h4><ul>${w.warmup.map(line).join('')}</ul>
-    <h4>Main</h4><ul>${w.main.map(line).join('')}</ul>
-    <h4>Cool-down</h4><ul>${w.cooldown.map(line).join('')}</ul>
+  const line = (it) => `<li>${esc(ex(it.exerciseId).name)} — ${it.sets ? (isWalkItem(it) ? workoutMinutes(w) + ' minutes' : `${it.sets} × ${esc(it.reps)}${isAsg(id) && it.startingLoad ? ` · ${esc(it.startingLoad)}` : ''}`) : esc(it.duration)}</li>`;
+  const part = (title, arr) => (arr.length ? `<h4>${title}</h4><ul>${arr.map(line).join('')}</ul>` : '');
+  openModal(`<h2>${esc(w.name)}</h2>${isAsg(id) ? `<p>Added for ${esc(niceDate(w.date))}${w.note ? ` · ${esc(w.note)}` : ''}</p>` : ''}
+    ${part('Warm-up', w.warmup)}${part('Main', w.main)}${part('Cool-down', w.cooldown)}
     <div class="stack"><button class="btn primary block" data-act="start" data-id="${esc(id)}">Start this workout</button>
     <button class="btn block" data-act="start-short" data-id="${esc(id)}">Short version</button>
+    ${isAsg(id) ? `<button class="btn danger block" data-act="assign-delete" data-id="${esc(id)}">Remove this workout</button>` : ''}
     <button class="btn block" data-act="close-modal">Close</button></div>`);
 }
 
@@ -616,9 +666,10 @@ function openSession(id) {
   const byEx = {};
   s.sets.forEach((t) => (byEx[t.ex] = byEx[t.ex] || []).push(t));
   const rows = Object.keys(byEx).map((k) => `<li><b>${esc(ex(k).name)}:</b> ${byEx[k].map((t) => (t.secs ? `${t.secs}s` : `${t.reps}${t.weight ? `@${t.weight}` : ''}`)).join(', ')}</li>`).join('');
-  openModal(`<h2>${esc(wName(s.workoutId))}</h2><p>${esc(niceDate(s.date))} · ${esc(sessionLine(s))}${s.start && s.end ? ` · ${Math.max(1, Math.round((s.end - s.start) / 60000))} min total` : ''}</p>
+  openModal(`<h2>${esc(sName(s))}</h2><p>${esc(niceDate(s.date))} · ${esc(sessionLine(s))}${s.start && s.end ? ` · ${Math.max(1, Math.round((s.end - s.start) / 60000))} min total` : ''}</p>
     ${rows ? `<ul>${rows}</ul>` : ''}${s.notes ? `<h4>Notes</h4><p>${esc(s.notes)}</p>` : ''}
-    <div class="stack"><button class="btn block" data-act="close-modal">Close</button>
+    <div class="stack">${s.status === 'done' ? `<button class="btn block" data-act="copy-report" data-id="${esc(s.id)}">Copy report</button>` : ''}
+    <button class="btn block" data-act="close-modal">Close</button>
     <button class="btn danger block" data-act="delete-session" data-id="${esc(s.id)}">Delete this entry</button></div>`);
 }
 
@@ -707,6 +758,174 @@ $('#import-file').addEventListener('change', async (e) => {
 });
 let pendingImport = null;
 
+/* ---------------- Added workouts (paste in) and reports (copy out) ---------------- */
+
+// (function declarations, not consts: these run while saved data loads at startup)
+function txt(v, max) { return typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, max) : ''; }
+function strList(v) { return Array.isArray(v) ? v.map((x) => txt(x, 300)).filter(Boolean).slice(0, 20) : []; }
+
+// Turns pasted or stored data into a safe workout. trusted = already saved by this app.
+function cleanAssignment(raw, trusted) {
+  const src = raw && typeof raw === 'object' && raw.assignment && typeof raw.assignment === 'object' ? raw.assignment : raw;
+  if (!src || typeof src !== 'object' || !Array.isArray(src.main) || !src.main.length) {
+    return { errors: ['There is no "main" list of exercises in it.'] };
+  }
+  const errors = [];
+  const a = {
+    id: trusted && /^[a-z0-9]+$/i.test(src.id || '') ? src.id : uid(),
+    date: isYmd(src.date) ? src.date : today(),
+    name: txt(src.name, 80) || 'Added workout',
+    note: txt(src.note, 600),
+    estMinutes: clamp(parseInt(src.estMinutes, 10) || 0, 0, 600) || null,
+    warmup: [], main: [], cooldown: [], exercises: [],
+    addedAt: trusted && Number(src.addedAt) ? Number(src.addedAt) : Date.now(),
+  };
+  if (trusted) a.exercises = (Array.isArray(src.exercises) ? src.exercises : []).filter((e) => e && typeof e.id === 'string').map((e) => ({
+    id: e.id, name: txt(e.name, 80) || e.id, equipment: txt(e.equipment, 120), muscles: strList(e.muscles), steps: strList(e.steps),
+    formCues: strList(e.formCues), commonMistakes: strList(e.commonMistakes), easier: txt(e.easier, 300), harder: txt(e.harder, 300),
+    substitute: txt(e.substitute, 300), videoSearch: txt(e.videoSearch, 120),
+  }));
+  const resolve = (it) => {
+    const id = txt(it.exerciseId, 60), name = txt(it.name, 80);
+    if (trusted) return id || null;
+    if (id && plan.exercises.some((e) => e.id === id)) return id;
+    const byName = name && plan.exercises.find((e) => e.name.toLowerCase() === name.toLowerCase());
+    if (byName) return byName.id;
+    if (!name) { errors.push(id ? `It uses an exercise the app doesn't know ("${id}") without giving its name.` : 'One exercise has no name.'); return null; }
+    const cid = 'c-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!a.exercises.some((e) => e.id === cid)) a.exercises.push({
+      id: cid, name, equipment: txt(it.equipment, 120), muscles: strList(it.muscles), steps: strList(it.steps),
+      formCues: strList(it.formCues), commonMistakes: strList(it.commonMistakes), easier: txt(it.easier, 300), harder: txt(it.harder, 300),
+      substitute: txt(it.substitute, 300), videoSearch: txt(it.videoSearch, 120) || `${name} proper form`,
+    });
+    return cid;
+  };
+  for (const part of ['warmup', 'cooldown']) {
+    for (const it of Array.isArray(src[part]) ? src[part].slice(0, 12) : []) {
+      if (!it || typeof it !== 'object') continue;
+      const id = resolve(it);
+      if (id) a[part].push({ exerciseId: id, duration: txt(it.duration, 60) || '1 minute' });
+    }
+  }
+  for (const it of src.main.slice(0, 20)) {
+    if (!it || typeof it !== 'object') continue;
+    const id = resolve(it);
+    if (!id) continue;
+    const reps = txt(it.reps, 40);
+    if (!reps || !/\d/.test(reps)) { errors.push(`"${txt(it.name, 80) || id}" has no reps or time.`); continue; }
+    a.main.push({
+      exerciseId: id, sets: clamp(parseInt(it.sets, 10) || 1, 1, 10), reps,
+      restSeconds: clamp(Number.isFinite(Number(it.restSeconds)) && it.restSeconds !== '' && it.restSeconds != null ? Math.round(Number(it.restSeconds)) : 60, 0, 600),
+      startingLoad: txt(it.load, 120) || txt(it.startingLoad, 120) || 'Bodyweight', notes: txt(it.notes, 600),
+    });
+  }
+  if (!a.main.length && !errors.length) errors.push('None of the exercises could be read.');
+  return errors.length ? { errors } : { a };
+}
+
+function readPastedWorkout(text) {
+  const t = String(text || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  const i = t.indexOf('{'), j = t.lastIndexOf('}');
+  if (i < 0 || j <= i) return { errors: ["That doesn't look like a workout. Copy the whole code block, from the first { to the last }."] };
+  let raw;
+  try { raw = JSON.parse(t.slice(i, j + 1)); }
+  catch (e) { return { errors: ["The text is cut off or damaged. Copy the whole code block again, from the first { to the last }."] }; }
+  return cleanAssignment(raw, false);
+}
+
+function formatGuide() {
+  const ids = plan.exercises.map((e) => `${e.id} (${e.name})`).join(', ');
+  return `When you give me a workout to do, also write it as one JSON code block in exactly this format, so I can paste it into my workout app:
+
+{
+  "assignment": {
+    "date": "${today()}",
+    "name": "Workout A",
+    "note": "one short line about today's focus (optional)",
+    "estMinutes": 25,
+    "warmup": [ { "exerciseId": "march", "duration": "2 minutes" } ],
+    "main": [
+      { "exerciseId": "floor-press", "sets": 3, "reps": "8", "restSeconds": 90, "load": "20 lb per hand", "notes": "optional cue" }
+    ],
+    "cooldown": [ { "exerciseId": "chest-stretch", "duration": "20 seconds" } ]
+  }
+}
+
+Rules:
+- "date" is the day I should do it, as YYYY-MM-DD.
+- Use these exerciseId values whenever the exercise is on this list: ${ids}.
+- For an exercise that is not on the list, leave out "exerciseId" and give "name", "equipment", "steps" (a list of short instructions) and "formCues" instead.
+- "reps" is text: "8", "8-12", "10 each arm", or a hold like "20 seconds".
+- "load" must say the weight in lb or "Bodyweight". I only own ${state.settings.dumbbells.join(' lb and ')} lb dumbbells.
+- For a walk, use one main item: { "exerciseId": "${WALK_EX}", "sets": 1, "reps": "20 minutes", "restSeconds": 0, "load": "Bodyweight" }.
+- "warmup" and "cooldown" durations are text like "2 minutes", "30 seconds each direction" or "10 repetitions".
+- Output valid JSON only inside the code block: no comments, no trailing commas.`;
+}
+
+function sessionReport(s) {
+  const lines = [`Workout report: ${niceDate(s.date)}`, sName(s) + (s.short ? ' (short version)' : '')];
+  const byEx = {};
+  s.sets.forEach((t) => (byEx[t.ex] = byEx[t.ex] || []).push(t));
+  for (const k of Object.keys(byEx)) {
+    const sets = byEx[k];
+    if (sets[0].secs) { lines.push(`- ${ex(k).name}: ${sets.map((t) => t.secs + ' sec').join(', ')}`); continue; }
+    const same = sets.every((t) => t.weight === sets[0].weight);
+    lines.push(`- ${ex(k).name}: ` + (same ? `${sets.map((t) => t.reps).join(', ')} reps${sets[0].weight ? ` at ${sets[0].weight} lb` : ' (no weight)'}` : sets.map((t) => `${t.reps} at ${t.weight || 0} lb`).join(', ')));
+  }
+  if (s.walk) lines.push(`- Walk: ${s.walk.minutes} min${s.walk.miles ? `, ${s.walk.miles} miles` : ''}`);
+  if (s.start && s.end) lines.push(`Total time: ${Math.max(1, Math.round((s.end - s.start) / 60000))} min`);
+  if (s.difficulty) lines.push(`Felt: ${{ easy: 'easy', right: 'about right', hard: 'hard' }[s.difficulty]}`);
+  if (s.notes) lines.push(`Notes: ${s.notes}`);
+  return lines.join('\n');
+}
+
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { /* ignore */ }
+    ta.remove();
+    if (!ok) { toast('Could not copy on this phone'); return; }
+  }
+  toast(okMsg);
+}
+
+let pendingAssign = null;
+function openAssign(prefill = '', errors = []) {
+  pendingAssign = null;
+  openModal(`<h2>Add a workout</h2>
+    <p>Paste a workout written in the app's format. It replaces the scheduled session on its date. Your regular plan isn't changed.</p>
+    ${errors.length ? `<div class="banner" style="border-color:var(--danger);color:var(--text)"><span>${errors.map(esc).join('<br>')}</span></div>` : ''}
+    <label class="field"><span>Workout text</span><textarea id="assign-text" style="min-height:130px;font-size:13px" spellcheck="false">${esc(prefill)}</textarea></label>
+    <div class="stack"><button class="btn block" data-act="assign-paste">Paste from clipboard</button>
+    <button class="btn primary block" data-act="assign-check">Check it</button>
+    <button class="btn block" data-act="copy-guide">Copy the format instructions</button>
+    <button class="btn block" data-act="close-modal">Cancel</button></div>
+    <p class="tiny">Give the format instructions to whoever writes your workouts, once. After that, every workout they send can be pasted straight in.</p>`);
+}
+
+function checkAssign() {
+  const text = $('#assign-text').value;
+  const res = readPastedWorkout(text);
+  if (res.errors) { openAssign(text, ["That workout can't be added yet:", ...res.errors]); return; }
+  pendingAssign = res.a;
+  const a = res.a;
+  const nm = (id) => (a.exercises.find((e) => e.id === id) || ex(id)).name;
+  const line = (it) => `<li>${esc(nm(it.exerciseId))} — ${it.sets ? `${it.sets} × ${esc(it.reps)} · ${esc(it.startingLoad)}` : esc(it.duration)}</li>`;
+  const part = (title, arr) => (arr.length ? `<h4>${title}</h4><ul>${arr.map(line).join('')}</ul>` : '');
+  const clash = assignmentFor(a.date);
+  openModal(`<h2>${esc(a.name)}</h2><p>For ${esc(niceDate(a.date))}${a.date === today() ? ' (today)' : ''}${a.note ? ` · ${esc(a.note)}` : ''}</p>
+    ${a.date < today() ? '<div class="banner"><span>This date is in the past, so it won\'t show on Today. You can still start it from the Plan tab.</span></div>' : ''}
+    ${clash ? `<div class="banner"><span>You already added "${esc(clash.name)}" for that day. This one will take its place on Today.</span></div>` : ''}
+    ${a.exercises.length ? `<div class="banner"><span>New to the app: ${a.exercises.map((e) => esc(e.name)).join(', ')}</span></div>` : ''}
+    ${part('Warm-up', a.warmup)}${part('Main', a.main)}${part('Cool-down', a.cooldown)}
+    <div class="stack"><button class="btn primary block" data-act="assign-save">Add this workout</button>
+    <button class="btn block" data-act="close-modal">Cancel</button></div>`);
+}
+
 /* ---------------- Workout player ---------------- */
 
 let steps = [];
@@ -723,7 +942,11 @@ function startSession(workoutId, short) {
   showPlayer();
 }
 
-function walkTarget() { return state.active && state.active.short ? Math.min(10, state.settings.walkTarget) : state.settings.walkTarget; }
+function walkTarget() {
+  const a = state.active, s = a && steps[a.idx];
+  const t = (s && s.minutes) || state.settings.walkTarget;
+  return a && a.short ? Math.min(10, t) : t;
+}
 
 function setLog(i) {
   const a = state.active, s = steps[i];
@@ -868,14 +1091,14 @@ function finishSession() {
   if ($('#fin-notes')) a.notes = $('#fin-notes').value.trim();
   const before = bests();
   const sess = {
-    id: a.id, date: a.date, workoutId: a.workoutId, status: 'done', short: a.short, start: a.start, end: Date.now(),
+    id: a.id, date: a.date, workoutId: a.workoutId, name: wName(a.workoutId), status: 'done', short: a.short, start: a.start, end: Date.now(),
     difficulty: a.difficulty, notes: a.notes, sets: [], walk: null,
   };
   steps.forEach((s, i) => {
     const L = a.log[i];
     if (s.kind === 'set' && L && L.done) sess.sets.push({ ex: s.exId, set: s.set, weight: L.weight || 0, reps: L.reps ?? null, secs: L.secs ?? null });
   });
-  if (isWalk(a.workoutId) && a.walk.minutes > 0) sess.walk = { minutes: Math.round(a.walk.minutes * 10) / 10, miles: a.walk.miles || null };
+  if (a.walk.minutes > 0) sess.walk = { minutes: Math.round(a.walk.minutes * 10) / 10, miles: a.walk.miles || null };
   if (!sess.sets.length && !sess.walk) { toast('Nothing was logged — finish at least one step, or discard'); return; }
   state.sessions.push(sess);
   state.active = null;
@@ -888,17 +1111,18 @@ function finishSession() {
   const ws = weekStats(mondayOf(sess.date)), wt = weekTargets();
   let extra = '';
   const tgt = state.settings.walkTarget;
-  if (sess.walk && !sess.short && sess.difficulty !== 'hard' && sess.difficulty && programWeek(sess.date) >= 3 && tgt < WALK_MAX && sess.walk.minutes >= tgt) {
+  if (sess.walk && !isAsg(sess.workoutId) && !sess.short && sess.difficulty !== 'hard' && sess.difficulty && programWeek(sess.date) >= 3 && tgt < WALK_MAX && sess.walk.minutes >= tgt) {
     extra = `<div class="card" style="text-align:left"><h3>Ready for a longer walk?</h3><p>That one felt ${sess.difficulty === 'easy' ? 'easy' : 'about right'}. The plan builds gradually toward ${WALK_MAX} minutes — only move up if ${tgt} minutes feels comfortable.</p>
       <button class="btn block" data-act="walk-up">Make my walks ${Math.min(WALK_MAX, tgt + 5)} minutes</button></div>`;
   }
   closePlayer();
   openModal(`<div class="celebrate"><div class="tick">✓</div><h2>${sess.short ? 'Short session done' : 'Workout complete'}</h2>
-    <p>${esc(wName(sess.workoutId))} · ${esc(sessionLine(sess))}</p>
+    <p>${esc(sName(sess))} · ${esc(sessionLine(sess))}</p>
     ${pbs.length ? `<p class="pb">New personal best${pbs.length > 1 ? 's' : ''}:<br>${pbs.map(esc).join('<br>')}</p>` : ''}
     <div class="stat-row" style="margin-bottom:14px"><div class="stat"><b>${ws.strength}/${wt.strength}</b><span>Strength this week</span></div>
     <div class="stat"><b>${ws.walks}/${wt.walks}</b><span>Walks this week</span></div></div>
-    ${extra}<button class="btn primary block" data-act="close-modal">Nice</button></div>`);
+    ${extra}<div class="stack"><button class="btn block" data-act="copy-report" data-id="${esc(sess.id)}">Copy report</button>
+    <button class="btn primary block" data-act="close-modal">Nice</button></div></div>`);
   beep(3);
 }
 
@@ -967,7 +1191,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'discard-yes': state.active = null; save(); closeModal(); render(); break;
     case 'skip':
-      state.sessions.push({ id: uid(), date: today(), workoutId: id, status: 'skipped', short: false, start: null, end: Date.now(), difficulty: null, notes: '', sets: [], walk: null });
+      state.sessions.push({ id: uid(), date: today(), workoutId: id, name: wName(id), status: 'skipped', short: false, start: null, end: Date.now(), difficulty: null, notes: '', sets: [], walk: null });
       if (!state.startDate) state.startDate = today();
       save(); render(); toast('Marked as skipped. Back at it next session.');
       break;
@@ -979,6 +1203,29 @@ document.addEventListener('click', (e) => {
     case 'checkin': openCheckin(id); break;
     case 'save-checkin': saveCheckin(); break;
     case 'delete-checkin': state.entries = state.entries.filter((s) => s.id !== id); save(); closeModal(); render(); break;
+    case 'assign': openAssign(); break;
+    case 'assign-paste':
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then((t) => { if (t && $('#assign-text')) $('#assign-text').value = t; else toast('Clipboard is empty'); })
+          .catch(() => toast('Long-press the box and choose Paste'));
+      } else toast('Long-press the box and choose Paste');
+      break;
+    case 'assign-check': checkAssign(); break;
+    case 'assign-save':
+      if (pendingAssign) {
+        state.assignments.push(pendingAssign);
+        if (state.assignments.length > 60) state.assignments = state.assignments.slice(-60);
+        const d = pendingAssign.date; pendingAssign = null;
+        save(); closeModal(); render(); toast(d === today() ? 'Added. It is on Today now.' : `Added for ${niceDate(d)}`);
+      }
+      break;
+    case 'assign-delete':
+      if (a && a.workoutId === id) { toast('Finish or discard the session in progress first'); break; }
+      state.assignments = state.assignments.filter((x) => 'asg:' + x.id !== id);
+      save(); closeModal(); render(); toast('Workout removed');
+      break;
+    case 'copy-guide': copyText(formatGuide(), 'Format instructions copied'); break;
+    case 'copy-report': { const s = state.sessions.find((x) => x.id === id); if (s) copyText(sessionReport(s), 'Report copied'); break; }
     case 'walk-up': state.settings.walkTarget = Math.min(WALK_MAX, state.settings.walkTarget + 5); save(); closeModal(); render(); toast(`Walks are now ${state.settings.walkTarget} minutes`); break;
 
     // player
@@ -1023,6 +1270,7 @@ async function boot() {
     return;
   }
   if (state.active && !workout(state.active.workoutId)) { state.active = null; save(); }
+  depth = landedDepth(); queueSync(); // tidy up if the page was reloaded with a layer open
   render();
 }
 boot();
